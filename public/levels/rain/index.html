@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>輪椅騎士｜水窪關</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div class="wrap">
+  <h1>水窪關：午後雷陣雨</h1>
+  <p class="sub">灰盒原型 v2，只測玩法。點畫面或按空白鍵開始。</p>
+  <div class="stage">
+    <div id="game"></div>
+    <div class="pad l"><button id="b-brake" aria-label="煞車／後退">煞車</button><button id="b-push" aria-label="推輪椅前進">推</button></div>
+    <div class="pad r"><button id="b-umb" aria-label="撐傘">撐傘</button></div>
+    <button id="b-exit" class="exit" hidden>回到街上 →</button>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <h2>怎麼玩</h2>
+      <ul class="keys">
+        <li>你只有兩隻手，一次只能做一件事。</li>
+        <li>按住「推」往右前進；放開就會慢慢停下。</li>
+        <li>按住「煞車」減速，停住後再按會往後退。</li>
+        <li>按住「撐傘」擋雨，但手離開輪圈，輪椅只能自己滑。</li>
+        <li>天色變暗、打雷就是暴雨預告，暴雨沒撐傘會濕得很快。</li>
+        <li>水窪推太快會晃，晃到極限就翻車，只有一條命。</li>
+        <li>鍵盤：→ 推、← 煞車、空白鍵撐傘、R 重來。</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>手感參數（即時生效）</h2>
+      <div id="params"></div>
+      <div class="btns"><button id="reset">參數恢復預設</button><button id="restart">重新開始</button></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+<script src="../../shared/level-bridge.js"></script>
+<script src="config.js"></script>
+<script src="logic.js"></script>
+<script src="draw.js"></script>
+<script src="main.js"></script>
+</body></html>
