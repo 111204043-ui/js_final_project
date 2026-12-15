@@ -14,7 +14,7 @@ npm start
 | 網址 | 內容 | 負責 |
 |---|---|---|
 | `/` | 主場景（Three.js） | 王 |
-| `/levels/rain/` | 水窪關：午後雷陣雨（p5.js 小遊戲） | 周 |
+| `/levels/rain/` | 水窪關：午後雷陣雨（p5.js 小遊戲，說明見 `public/levels/rain/README.md`） | 周 |
 
 ## 資料夾規則（請照這個放，大家才不會互相蓋掉檔案）
 
@@ -50,4 +50,4 @@ const last = LevelBridge.lastResult(); // {level: 'rain', result: 'home'}
 
 | 關卡 | result |
 |---|---|
-| rain | `home` 到家、`soaked` 全身濕透、`fall` 翻車 |
+| rain | `home` 到家、`soaked` 到家但全身濕透、`fall` 翻車、`sick` 淋到感冒 |
