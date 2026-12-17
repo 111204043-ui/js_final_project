@@ -1,8 +1,47 @@
-body {
-  padding: 50px;
-  font: 14px "Lucida Grande", Helvetica, Arial, sans-serif;
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
 
-a {
-  color: #00B7FF;
+/* ---------- 主場景 ---------- */
+body.lobby {
+  overflow: hidden;
+  background: #9fd3f0;
 }
+
+#game-root, #game-root canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#hud {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  padding: 8px 12px;
+  color: #fff;
+  background: rgba(20, 30, 40, 0.6);
+  border-radius: 8px;
+  pointer-events: none;
+}
+#hud-title { font-weight: bold; font-size: 18px; }
+#hud-help, #hud-progress { font-size: 13px; margin-top: 4px; opacity: 0.9; }
+
+#prompt, #toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  color: #fff;
+  background: rgba(20, 30, 40, 0.8);
+  border-radius: 8px;
+  font-size: 16px;
+  pointer-events: none;
+}
+#prompt { bottom: 12%; }
+#toast { top: 12%; }
+[hidden] { display: none !important; }

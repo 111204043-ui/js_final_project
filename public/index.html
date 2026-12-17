@@ -1,13 +1,32 @@
-<html>
+<!DOCTYPE html>
+<html lang="zh-Hant">
 
 <head>
-  <title>Express</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lobby Street</title>
   <link rel="stylesheet" href="/stylesheets/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
 </head>
 
-<body>
-  <h1>Express</h1>
-  <p>Welcome to Express</p>
+<body class="lobby">
+  <div id="game-root"></div>
+
+  <div id="hud">
+    <div id="hud-title">Lobby Street</div>
+    <div id="hud-help">WASD / 方向鍵 移動　E 互動</div>
+    <div id="hud-progress"></div>
+  </div>
+  <div id="prompt" hidden></div>
+  <div id="toast" hidden></div>
+
+  <script type="module" src="/src/core/game.js"></script>
 </body>
 
 </html>

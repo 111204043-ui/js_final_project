@@ -116,7 +116,7 @@ LevelBridge.finish(levelId, result)
 
 Phase 1 使用：
 
-dev/lobby-street
+howard/lobby_street
 
 Phase 2 使用：
 

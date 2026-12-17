@@ -137,7 +137,7 @@
 
 ## **9\. Git 開發階段**
 
-**Phase 1： dev/lobby-street**
+**Phase 1： howard/lobby_street**
 
 **Phase 2： dev/level-integration**
 

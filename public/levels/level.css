@@ -1,0 +1,9 @@
+html, body { margin: 0; height: 100%; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; }
+body { display: flex; flex-direction: column; background: #20262e; color: #fff; }
+header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: #11161c; }
+header h1 { margin: 0; font-size: 20px; flex: 1; }
+header p { margin: 0; font-size: 13px; opacity: 0.8; }
+button { font: inherit; padding: 8px 16px; border: 0; border-radius: 6px; cursor: pointer; color: #fff; background: #3b7ddd; }
+button.secondary { background: #4a5460; }
+#canvas-holder { flex: 1; min-height: 0; }
+#canvas-holder canvas { display: block; }

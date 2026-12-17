@@ -4,7 +4,7 @@
 
 Branch：
 
-dev/lobby-street
+howard/lobby_street
 
 建立完整的 Three.js Low-poly 街道主場景，並完成四個獨立網址測試關卡的連接。
 
