@@ -288,16 +288,34 @@ function bus(x, door) {
   pop();
 }
 
-// 車門旁的司機，lean 控制俯身幅度。
-function driver(lean) {
+// 以雙腳之間的地板為原點。彎腰時只轉動腰部以上，鞋底保持貼地。
+function driver(x, floorY, size, lean) {
   push();
-  translate(688, 234);
+  translate(x, floorY);
+  scale(size);
+
+  // 深色長褲、兩隻鞋和鞋底
+  path('#263e4b', -21, -91, 21, -91, 23, -50, 27, -8,
+       9, -8, 0, -66, -10, -8, -28, -8, -23, -52);
+  for (const foot of [-19, 18]) {
+    paintRect(foot - 10, -14, 19, 11, ink, 3);
+    paintRect(foot - 19, -9, 29, 9, '#142b33', 4);
+    ln(foot - 17, -1, foot + 8, -1, '#98aaa0', 2);
+  }
+  paintRect(-22, -95, 44, 10, ink, 2);
+
+  // 以腰為支點，頭、制服和手臂一起往前傾。
+  translate(0, -91);
   rotate(-lean * .28);
+  translate(0, -85);
   paintRect(-11, -9, 27, 37, skin, 9);
   disc(0, -12, 39, 43, skin);
   path(ink, -21, -16, -18, -36, 13, -38, 25, -23, 9, -19);
+  ln(-26, -17, 14, -21, ink, 5);
+  ln(-18, -22, 12, -25, ochre, 2);
   disc(-12, -13, 3, 3, ink);
-  path('#d0d1b8', -12, 12, 12, 10, 27, 29, 24, 85, -25, 85, -22, 33);
+  path('#d0d1b8', -12, 12, 12, 10, 24, 29, 22, 85, -22, 85, -22, 33);
+  paintRect(5, 32, 11, 6, ochre, 1);
   ln(-12, 26, -28, 47, teal, 15);
   ln(-28, 47, -39 - lean * 8, 61 + lean * 15, skin, 10);
   pop();
@@ -317,15 +335,12 @@ function boardingShot(t) {
   // 門內側的地板與扶手
   path('#9d9f8e', 348, sill, 612, sill, 585, 296, 374, 296);
   ln(591, 128, 591, 295, ochre, 5);
-  // 司機在門旁操作開關
-  push();
-  translate(298, 208);
-  scale(.82);
-  translate(-688, -234);
-  driver(.45 * ease(t / .6));
-  pop();
-  paintRect(252, 265, 19, 24, ink, 4);
-  disc(261, 274, 7, 7, t > .5 ? ochre : mint);
+  // 司機站在車門內側，操作開關後往旁邊退，讓出入口。
+  const stepAside = ease((t - 1.1) / 1.5);
+  const lean = .45 * ease(t / .6) * (1 - stepAside);
+  paintRect(360, 207, 19, 24, ink, 4);
+  disc(369, 216, 7, 7, t > .5 ? ochre : mint);
+  driver(410 - 20 * stepAside, 309, .86, lean);
   const ext = ease((t - .65) / 2.55);
   const reach = lerp(sill, 438, ext),
     half = lerp(125, 176, ext);
@@ -377,7 +392,7 @@ function backRider(x, y, s, p) {
 function sceneDoor(t) {
   city();
   bus(520, ease(t / .95));
-  if (t > 1) driver(ease((t - 2.2) / 2));
+  if (t > 1) driver(702, 343, .82, ease((t - 2.2) / 2));
   rider(363, 410, 1.34, 0, sin(PI * constrain((t - .7) / 3, 0, 1)));
 }
 
