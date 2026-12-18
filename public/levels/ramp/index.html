@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>輪椅騎士｜斜坡關</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<!--
+  斜坡關（輪椅騎士・關卡三）
+  畫面由 p5.js 畫在 #game 裡（從正上方往下看、往上捲動）；操作全部用鍵盤：
+  W 推、S 煞車、A/D 轉向。到頂端才顯示 .endbtns 兩個按鈕。
+  JS 檔案的載入順序有意義：設定 → 繪圖工具 → 場景 → 遊戲規則 → 主程式。
+-->
+<main class="wrap">
+  <div class="stage">
+    <div id="game"></div>
+    <div class="endbtns"><button id="again" class="ghost">再爬一次</button><button id="exit" class="cta">回到街上 →</button></div>
+  </div>
+
+  <div class="bar"><button id="sound" class="ghost">聲音：開</button><button id="giveup" class="ghost">放棄，回到街上</button><span class="mute">鍵盤：W 推　S 煞車　A / D 轉向　R 重來。輪子碰到斜坡邊緣就會摔出去。</span></div>
+  <!-- 開發用：即時調整手感參數的滑桿（小組調難度用，正式展示時收合著） -->
+  <details class="dev">
+    <summary>開發用：手感參數（即時生效）</summary>
+    <div id="params"></div>
+    <button id="reset">參數恢復預設</button>
+  </details>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+<script src="../../shared/level-bridge.js"></script>
+<script src="config.js"></script>
+<script src="draw.js"></script>
+<script src="world.js"></script>
+<script src="logic.js"></script>
+<script src="main.js"></script>
+</body></html>
