@@ -16,11 +16,11 @@
       <div class="tile-wall"></div>
       <div class="sign sign-access"><b>♿</b><span>請優先禮讓<br>有需要的人使用</span></div>
       <div class="toilet-sign">♿　無障礙廁所</div>
-      <div class="status-lights"><i></i><i></i><i></i><i class="on"></i></div>
-      <div class="restroom" id="restroom"><div class="inside-wall"><span>無障礙廁所</span><span class="grab-bar"></span><span class="toilet-bowl"></span><span class="sink"></span></div></div><div class="door" id="door"><div class="door-label">無障礙<br>廁所</div><div class="handle"></div><div class="door-crack"></div></div>
+      <div class="status-lights"><i class="green"></i><i class="red"></i></div>
+      <div class="restroom" id="restroom"><div class="inside-wall"><span class="grab-bar"></span><span class="toilet-bowl"></span><span class="sink"></span></div></div><div class="door" id="door"><div class="door-label">無障礙<br>廁所</div><div class="handle"></div><div class="door-crack"></div></div>
       <div class="queue-line"></div>
       <div id="characters" class="characters"></div>
-      <div class="wheelchair" id="wheelchair" aria-label="輪椅使用者"><div class="body-head"></div><div class="body-torso"></div><div class="body-arm"></div><div class="body-watch" id="body-watch">15:11</div><div class="body-leg"></div><div class="chair-back"></div><div class="chair-seat"></div><div class="wheel"></div><div class="small-wheel"></div></div>
+      <div class="wheelchair" id="wheelchair" aria-label="輪椅使用者"><div class="chair-back"></div><div class="body-leg"></div><div class="body-foot"></div><div class="body-torso"></div><div class="body-thigh"></div><div class="body-head"></div><div class="body-arm"></div><div class="body-watch" id="body-watch">15:11</div><div class="chair-seat"></div><div class="footrest"></div><div class="small-wheel"></div><div class="wheel"></div></div>
       <div class="shout-bubble" id="shout-bubble"></div><div class="alarm-overlay" id="alarm-overlay" aria-live="assertive"><strong>警鈴大響</strong><span>等待負擔已達極限</span></div><div class="caption" id="caption" aria-live="polite">捷運站裡，無障礙廁所只有這一間。</div>
       <div class="stat-card" id="stat-card"><strong>24.5%</strong><span>身心障礙者曾反應過<br>無障礙廁所少或被佔用</span><small>無障礙廁所不是特權，是基本需要。</small></div>
       <div class="curtain" id="curtain"></div>
@@ -28,7 +28,6 @@
     <section class="controls">
       <div class="burden-row"><span>等待負擔</span><div class="burden-track"><i id="burden-fill"></i></div><b id="burden-label">平穩</b></div><div class="progress-row"><span id="phase-label">抵達廁所</span><div class="progress"><i id="progress"></i></div><span id="wait-time">等待 00:00</span></div>
       <div class="buttons"><button id="move" class="secondary">輪椅往前一點</button><button id="remind" class="secondary">提醒插隊的人</button><button id="replay" class="secondary hidden">再看一次</button><button id="exit" class="primary hidden">回主頁 →</button></div>
-      <p class="hint">動畫會自動往下演；你也可以推進輪椅；遇到排隊者時會被擠回去。</p>
     </section>
   </main>
   <script src="../../shared/level-bridge.js"></script>

@@ -2,6 +2,9 @@
   const $ = id => document.getElementById(id);
   const people = $('characters'), chair = $('wheelchair'), door = $('door');
   const caption = $('caption'), progress = $('progress'), clock = $('clock');
+  chair.appendChild($('shout-bubble'));
+  chair.addEventListener('transitionrun',event=>{if(event.propertyName==='left')chair.classList.add('rolling');});
+  chair.addEventListener('transitionend',event=>{if(event.propertyName==='left')chair.classList.remove('rolling');});
   const SCENES=[{id:'arrive',at:0},{id:'queue',at:2},{id:'cut-in',at:5},{id:'waiting',at:8},{id:'restroom',at:12},{id:'alarm',at:42.3},{id:'ending',at:44.6}];
   const phases = [
     {t:0, label:'抵達廁所', text:'捷運站裡只有一間無障礙廁所，門燈亮著紅色「使用中」。'},
@@ -23,11 +26,11 @@
     p.innerHTML='<div class="cape"></div><div class="head"><i class="nose"></i><i class="ear"></i></div><div class="hair"></div><div class="sunglasses"></div><div class="torso"></div><div class="arm"></div><div class="legs"></div><div class="shoe"></div><div class="phone"></div><div class="boa"></div>';  
     people.appendChild(p); return p;
   };
-  const p1=makePerson(36,'slouch arrival-left'); p1.querySelector('.torso').style.setProperty('--shirt','#477b88');
+  const p1=makePerson(36,'arrival-left queue-person'); p1.querySelector('.torso').style.setProperty('--shirt','#B7614F'); p1.querySelector('.phone').style.display='block';
   const p2=makePerson(38,'arrival-right'); p2.classList.add('queue-person'); p2.querySelector('.torso').style.setProperty('--shirt','#627a67'); p2.querySelector('.phone').style.display='block';
   const p3=makePerson(30,'arrival-left'); p3.classList.add('queue-person'); p3.querySelector('.torso').style.setProperty('--shirt','#675a88');
   p3.style.display='none';
-  const p4=makePerson(15,'arrival-left'); p4.classList.add('queue-person'); p4.querySelector('.torso').style.setProperty('--shirt','#bb634c');
+  const p4=makePerson(15,'arrival-left'); p4.classList.add('queue-person'); p4.querySelector('.torso').style.setProperty('--shirt','#526f91');
   p2.style.opacity='0';p2.style.display='none';chair.style.left='21%';
   
   setToiletState(true);
@@ -42,25 +45,43 @@
   function emergeAndLeave(person, fancy=false, costume=''){
     if(!person)return;
     setToiletState(false);openDoor();person.style.transition='none';person.style.left='53%';person.style.display='none';
-    setTimeout(()=>{if(fancy)person.classList.add('fancy');if(costume)person.classList.add(costume);person.classList.add('costume-reveal');person.style.display='block';person.style.opacity='0';person.classList.add('walking','emerging');requestAnimationFrame(()=>{person.style.transition='';person.style.opacity='1';person.style.left='60%';});},650);
-    setTimeout(()=>{person.classList.remove('costume-reveal');closeDoor();person.classList.remove('emerging');person.classList.add('exit-right');person.style.left='112%';},2700);
-    setTimeout(()=>{person.style.display='none';person.classList.remove('walking','exit-right');person.style.transition='';},4300);
+    setTimeout(()=>{if(fancy){person.classList.add('fancy');if(!person.querySelector('.arm.right')){const rightArm=document.createElement('div');rightArm.className='arm right';person.appendChild(rightArm);}}if(costume)person.classList.add(costume);person.classList.add('costume-reveal');person.style.display='block';person.style.opacity='0';person.classList.add('walking','emerging');requestAnimationFrame(()=>{person.style.transition='';person.style.opacity='1';person.style.left='60%';});},650);
+    const leaveAfter=fancy?5000:2700;
+    setTimeout(()=>{person.classList.remove('costume-reveal');closeDoor();person.classList.remove('emerging');person.classList.add('exit-right');person.style.left='112%';},leaveAfter);
+    setTimeout(()=>{person.style.display='none';person.classList.remove('walking','exit-right');person.style.transition='';},fancy?6800:4300);
   }
   function openDoor(){door.classList.add('open');$('restroom').classList.add('visible');}
   function closeDoor(){door.classList.remove('open');$('restroom').classList.remove('visible');}
+  function moveChairTo(nextLeft){
+    const current=parseFloat(chair.style.left)||21, step=nextLeft-current;
+    chair.style.left=nextLeft+'%';
+    if(step<=0)return;
+    [...people.querySelectorAll('.person')].forEach(person=>{
+      if(person.style.display==='none'||person.classList.contains('exit-right'))return;
+      const x=parseFloat(person.style.left);
+      if(Number.isFinite(x)&&x<current-1)person.style.left=(x+step)+'%';
+    });
+  }
   function setPhase(i){
     if(i===lastPhase)return;lastPhase=i;const s=phases[i];
     $('phase-label').textContent=s.label;caption.textContent=s.text;progress.style.width=(s.t/44.5*100)+'%';
     if(i===2){p2.style.display='block';p2.style.opacity='1';p2.style.left='110%';requestAnimationFrame(()=>p2.style.left='38%');p2.classList.add('cut-in','intruder');p1.style.left='32%';p4.style.left='11%';chair.style.left='17%';chair.classList.add('pushed-back');setTimeout(()=>p2.classList.remove('cut-in'),850);}
-    if(i===3){chair.classList.add('tired','checking-time','gripping');document.body.classList.add('time-rush');p1.classList.add('fidget');newcomer=makePerson(5,'new-arrival');newcomer.querySelector('.torso').style.setProperty('--shirt','#bd7955');}
+    if(i===3){chair.classList.add('tired','checking-time','gripping');document.body.classList.add('time-rush');p1.classList.add('fidget');newcomer=makePerson(5,'new-arrival');newcomer.querySelector('.torso').style.setProperty('--shirt','#587f84');}
     if(i===5){p1.classList.remove('fidget');enterAndDisappear(p2);}
     if(i===6){emergeAndLeave(p2);p1.style.left='36%';}
     if(i===7)enterAndDisappear(p1);
     if(i===8)emergeAndLeave(p1,true);
     if(i===9){
-      const current=parseFloat(chair.style.left)||0;chair.style.left=Math.min(33,current+6)+'%';
+      const current=parseFloat(chair.style.left)||21;
       const ahead=[...people.querySelectorAll('.person')].some(p=>p.style.display!=='none'&&getComputedStyle(p).opacity!=='0'&&!p.classList.contains('exit-right')&&(parseFloat(p.style.left)||0)>current+10);
-      if(!ahead){const randomWalker=makePerson(110,'random-intruder');randomWalker.querySelector('.torso').style.setProperty('--shirt',['#7b6994','#bd7955','#557d86'][Math.floor(Math.random()*3)]);randomWalker.querySelector('.phone').style.display=Math.random()<.5?'block':'none';requestAnimationFrame(()=>randomWalker.style.left='38%');caption.textContent='前方剛空出來，一位路人立刻從右側插到最前面。';setTimeout(()=>enterAndDisappear(randomWalker),1300);const costume=Math.random()<.5?'fancy':'towel';setTimeout(()=>emergeAndLeave(randomWalker,costume==='fancy',costume==='towel'?'towel':''),5000);}
+      if(!ahead)moveChairTo(Math.min(33,current+6));
+      const randomWalker=makePerson(110,'random-intruder');
+      randomWalker.querySelector('.torso').style.setProperty('--shirt',['#7b6994','#557d86','#6a7895'][Math.floor(Math.random()*3)]);
+      randomWalker.querySelector('.phone').style.display='block';
+      requestAnimationFrame(()=>randomWalker.style.left='38%');
+      caption.textContent=ahead?'前面還有人時，仍有路人從右側插到最前面。':'前方剛空出來，一位路人立刻從右側插到最前面。';
+      setTimeout(()=>enterAndDisappear(randomWalker),1300);
+      setTimeout(()=>emergeAndLeave(randomWalker,false,'towel'),5000);
     }
     if(i===10)caption.textContent='插隊的人走進廁所，門燈變紅；輪椅使用者仍在門外等候。';
     if(i===11)caption.textContent='路人離開了，等待的人還在外面。';
@@ -83,7 +104,7 @@
     const desired=Math.min(33,current+5);
     const safeNext=nearestAhead===undefined?desired:Math.min(desired,nearestAhead-10);
     if(safeNext<=current+0.5){caption.textContent='前面還有人，輪椅先停在隊伍原位等待。';chair.classList.remove('pushed-back');void chair.offsetWidth;chair.classList.add('pushed-back');return;}
-    chair.style.left=safeNext+'%';caption.textContent='輪椅往前一格，仍排在隊伍原有位置。';chair.classList.remove('pushed-back');
+    moveChairTo(safeNext);caption.textContent='輪椅往前一格，後面的人也跟著往前補位。';chair.classList.remove('pushed-back');
   });
   function finishStory(){
     if(ended)return;ended=true;progress.style.width='100%';$('curtain')?.classList.add('show');document.querySelector('.game-shell').classList.add('final');$('replay').classList.remove('hidden');$('exit').classList.remove('hidden');setTimeout(()=>$('stat-card').classList.add('show'),800);
