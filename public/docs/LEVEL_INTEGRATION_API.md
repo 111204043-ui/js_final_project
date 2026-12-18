@@ -207,3 +207,8 @@ LevelBridge.getCompletedLevels()
 
 雙方只透過 LevelBridge 與約定的資料格式溝通。
 
+## **13\. 主場景專用：reset()**
+
+LevelBridge.reset() 會清除快照、目前關卡與關卡紀錄，只供主場景的「重新開始」按鈕使用。
+
+關卡不得呼叫。

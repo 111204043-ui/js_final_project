@@ -6,6 +6,8 @@ export const MAX_GRADE = 0.1;
 // 輪椅的接地範圍半徑：這個範圍內的地面高差不能超過 MAX_GRADE 的坡度，
 // 因此車身不會懸在路緣或平台邊緣外，也不會「爬」上過陡的坡。
 export const FOOTPRINT_R = 0.45;
+// 小於這個高差的接縫（約 3 公分，例如斜坡邊緣的收邊）輪椅可以直接壓過去。
+export const STEP_TOLERANCE = 0.03;
 
 export class Collision {
   /** @param world buildStreet() 的回傳值 */
@@ -14,6 +16,8 @@ export class Collision {
     this.cameraBlockers = world.cameraBlockers || [];
     this.surfaces = world.surfaces;
     this.bounds = world.bounds;
+    // 動態角色（玩家與 NPC）：需有 position(x,z) 與 radius。彼此不能重疊。
+    this.agents = [];
   }
 
   /** (x, z) 處的地面高度；斜坡優先於平面；不在任何地面範圍內（草地）為 0。 */
@@ -44,6 +48,12 @@ export class Collision {
     return worst;
   }
 
+  /** 從高度差 dh、水平位移 dist 的一步移動，是否因高低差而被擋住。 */
+  stepBlocked(dh, dist) {
+    const a = Math.abs(dh);
+    return dist > 1e-5 && a > STEP_TOLERANCE && a / dist > MAX_GRADE;
+  }
+
   /** 此處是否因高低差/坡度無法站立（供路徑檢查使用）。 */
   footprintBlocked(x, z) {
     const w = this.footprintDh(x, z);
@@ -54,13 +64,17 @@ export class Collision {
    * 將圓形（pos.x, pos.z, radius）推出所有 AABB，並限制在場景邊界內。
    * 就地修改 pos，回傳是否發生碰撞。
    */
-  resolve(pos, radius) {
+  resolve(pos, radius, self = null) {
     let hit = false;
     // 多跑幾輪，處理同時貼著兩個方塊（例如牆角）的情況
     for (let iter = 0; iter < 3; iter++) {
       let moved = false;
       for (const c of this.colliders) {
         if (this._pushOut(pos, radius, c)) { moved = true; hit = true; }
+      }
+      for (const a of this.agents) {
+        if (a === self || a.active === false) continue;
+        if (this._pushOutCircle(pos, radius, a.position.x, a.position.z, a.radius)) { moved = true; hit = true; }
       }
       if (!moved) break;
     }
@@ -71,6 +85,19 @@ export class Collision {
     pos.x = cx;
     pos.z = cz;
     return hit;
+  }
+
+  _pushOutCircle(pos, r, cx, cz, cr) {
+    const dx = pos.x - cx;
+    const dz = pos.z - cz;
+    const min = r + cr;
+    const d2 = dx * dx + dz * dz;
+    if (d2 >= min * min) return false;
+    const d = Math.sqrt(d2);
+    if (d < 1e-6) { pos.x = cx + min; return true; }
+    pos.x = cx + (dx / d) * min;
+    pos.z = cz + (dz / d) * min;
+    return true;
   }
 
   _pushOut(pos, r, c) {

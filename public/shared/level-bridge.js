@@ -157,6 +157,13 @@ export const LevelBridge = {
     return deepCopy(records.filter(r => r && isLevelId(r.level) && RESULTS.includes(r.result)));
   },
 
+  /** 清除本工作階段的所有遊戲資料（快照、目前關卡、關卡紀錄）。只供主場景「重新開始」使用。 */
+  reset() {
+    removeKey(KEY.snapshot);
+    removeKey(KEY.current);
+    removeKey(KEY.records);
+  },
+
   /** 已完成的關卡 ID；只有 result === 'completed' 才算。 */
   getCompletedLevels() {
     const done = new Set(this.getRecords().filter(r => r.result === 'completed').map(r => r.level));

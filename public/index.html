@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lobby Street</title>
-  <link rel="stylesheet" href="/stylesheets/style.css">
+  <link rel="stylesheet" href="stylesheets/style.css">
   <script type="importmap">
     {
       "imports": {
@@ -25,8 +25,38 @@
   </div>
   <div id="prompt" hidden></div>
   <div id="toast" hidden></div>
+  <div id="flash"></div>
+  <button id="btn-restart" type="button">重新開始</button>
 
-  <script type="module" src="/src/core/game.js"></script>
+  <div id="start-screen">
+    <div class="panel">
+      <h1>Lobby Street</h1>
+      <p class="tagline">真正的無障礙，不是讓輪椅使用者想辦法克服障礙，而是讓城市環境不再成為他們行動的阻礙。</p>
+
+      <h2>這是什麼遊戲？</h2>
+      <p>你操控一位輪椅使用者，在一條小街區裡走動。街上有路緣、陡坡、被佔用的通道、停在路上的機車和來車。
+        目標是抵達四個地點，體驗各自的無障礙議題。</p>
+
+      <h2>怎麼玩</h2>
+      <ul>
+        <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向鍵：前進、後退、轉向</li>
+        <li><kbd>E</kbd>：走到入口的光圈內時，進入關卡</li>
+        <li>四個入口：<b>斜坡挑戰</b>（區公所）、<b>雨天挑戰</b>（騎樓積水）、<b>無障礙廁所</b>、<b>公車搭乘</b></li>
+        <li>完成關卡後，入口光圈會變成綠色</li>
+      </ul>
+
+      <h2>小提醒</h2>
+      <ul>
+        <li>路緣太高，輪椅上不去，要找<b>斜坡缺口</b>；坡道太陡也過不去</li>
+        <li>通道被機車、雜物或設備擋住時，要找<b>另一條路</b></li>
+        <li>不要走在馬路上，會被車撞；請從<b>斑馬線</b>過馬路，車子會停下來讓你</li>
+      </ul>
+
+      <button id="btn-start" type="button">開始遊戲</button>
+    </div>
+  </div>
+
+  <script type="module" src="src/core/game.js"></script>
 </body>
 
 </html>

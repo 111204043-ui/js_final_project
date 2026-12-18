@@ -115,7 +115,7 @@ export function buildStreet(scene) {
   }
 
   // ---------- 地面、馬路、人行道 ----------
-  const base = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), mat(PALETTE.grass));
+  const base = new THREE.Mesh(new THREE.PlaneGeometry(480, 480), mat(PALETTE.grass));
   base.rotation.x = -Math.PI / 2;
   base.position.set(0, -0.2, -10);
   base.receiveShadow = true;
@@ -123,7 +123,7 @@ export function buildStreet(scene) {
 
   // 馬路（頂面 y = 0）
   const roads = [
-    [-40, 40, -6, 6, 'road-main'],
+    [-110, 110, -6, 6, 'road-main'],
     [-6, 6, -40, -6, 'road-side'],
   ];
   for (const [x0, x1, z0, z1, tag] of roads) {
@@ -194,6 +194,8 @@ export function buildStreet(scene) {
     curbRamps.push({ x0: 6, x1: 6 + CUT, z0, z1, axis: 'x', yMin: 0, yMax: SIDEWALK_H, tag: `cut-e-${z0}` });
   }
 
+  world.crosswalks = [-17, 9, 24].map((cx) => ({ x0: cx, x1: cx + 3 })); // 主幹道斑馬線（車輛禮讓用）
+
   // 人行道（頂面 y = SIDEWALK_H），在缺口處挖空後放斜坡。
   const sidewalks = [
     [-40, -6, -12, -6, 'sw-main-nw'],
@@ -222,18 +224,19 @@ export function buildStreet(scene) {
   }
 
   // 路面標線
-  for (let x = -38; x < -8; x += 4) block(x, x + 2, -0.1, 0.1, 0, 0.02, PALETTE.yellow, { cast: false });
-  for (let x = 8; x < 38; x += 4) block(x, x + 2, -0.1, 0.1, 0, 0.02, PALETTE.yellow, { cast: false });
+  for (let x = -108; x < -8; x += 4) block(x, x + 2, -0.1, 0.1, 0, 0.02, PALETTE.yellow, { cast: false });
+  for (let x = 8; x < 108; x += 4) block(x, x + 2, -0.1, 0.1, 0, 0.02, PALETTE.yellow, { cast: false });
   for (let z = -38; z < -12; z += 4) block(-0.1, 0.1, z, z + 2, 0, 0.02, PALETTE.yellow, { cast: false });
   // 斑馬線：橫越主幹道三處、支道兩處（與路緣缺口位置一致）
   for (const cx of [-17, 9, 24]) {
-    for (let z = -5.2; z < 5.5; z += 1.2) block(cx, cx + 3, z, z + 0.6, 0, 0.02, PALETTE.marking, { cast: false });
+    for (let z = -5.2; z < 5.5; z += 1.2) block(cx, cx + 3, z, z + 0.6, 0, 0.035, PALETTE.marking, { cast: false });
   }
   for (const [z0, z1] of [[-10.5, -8], [-24, -21]]) {
-    for (let x = -5.2; x < 5.5; x += 1.2) block(x, x + 0.6, z0, z1, 0, 0.02, PALETTE.marking, { cast: false });
+    for (let x = -5.2; x < 5.5; x += 1.2) block(x, x + 0.6, z0, z1, 0, 0.035, PALETTE.marking, { cast: false });
   }
 
   // ---------- 西北街區：住宅與公廁 ----------
+  const FENCE_GAPS = [[-36, -33], [-18.2, -16]]; // 前院圍籬缺口
   const houses = [
     { x0: -38, x1: -27, z0: -27, z1: -15, color: PALETTE.wall[0], roof: PALETTE.roofRed },
     { x0: -25, x1: -15, z0: -24, z1: -15, color: PALETTE.wall[2], roof: PALETTE.roofGray },
@@ -241,21 +244,29 @@ export function buildStreet(scene) {
   houses.forEach((hs, i) => {
     block(hs.x0, hs.x1, hs.z0, hs.z1, 0, 5, hs.color, { collide: 'house' });
     pyramidRoof(hs.x0, hs.x1, hs.z0, hs.z1, 5, 2.6, hs.roof);
+    world.cameraBlockers.push({ minX: hs.x0 - 0.5, maxX: hs.x1 + 0.5, minZ: hs.z0 - 0.5, maxZ: hs.z1 + 0.5, minY: 5, maxY: 7.6 }); // 屋頂體積：攝影機不可進入
     windows(hs.x0 + 1, hs.x1 - 1, hs.z1, 1, 0.9, 2, 2.2, PALETTE.glass, 1.0, 1.1, 3);
-    const dx = (hs.x0 + hs.x1) / 2;
-    block(dx - 0.5, dx + 0.5, hs.z1, hs.z1 + 0.12, 0, 2.1, PALETTE.wood, { cast: false }); // 門
-    block(dx - 1.2, dx + 1.2, hs.z1, hs.z1 + 1.2, 0, 0.15, PALETTE.curb, { cast: false });  // 門階
-    // 前院圍籬
-    block(hs.x0, hs.x1, -12.6, -12.45, 0, 0.9, PALETTE.white, { collide: 'fence' });
+    const dx = hs.x1 - 1.2; // 門靠右側，避開置中的窗戶
+    block(dx - 0.5, dx + 0.5, hs.z1, hs.z1 + 0.16, SIDEWALK_H, 2.0, PALETTE.wood, { cast: false }); // 門
+    block(dx - 1.2, dx + 1.2, hs.z1, hs.z1 + 1.2, 0, SIDEWALK_H + 0.05, PALETTE.curb, { cast: false }); // 門階（高於前院 5 公分）
+    // 前院圍籬（在 FENCE_GAPS 處留缺口，形成沿著住宅前方的前院通道）
+    let runs = [[hs.x0, hs.x1]];
+    for (const [g0, g1] of FENCE_GAPS) {
+      runs = runs.flatMap(([a, b]) => (g1 <= a || g0 >= b ? [[a, b]] : [[a, Math.max(a, g0)], [Math.min(b, g1), b]].filter(([u, v]) => v - u > 0.05)));
+    }
+    for (const [a, b] of runs) block(a, b, -12.6, -12.45, 0, 0.9, PALETTE.white, { collide: 'fence' });
     void i;
   });
 
   // 公廁（restroom 入口用）
   block(-20, -13, -38, -30, 0, 3.4, PALETTE.wall[4], { collide: 'restroom-building' });
   block(-20.2, -12.8, -38.2, -29.8, 3.4, 0.4, PALETTE.roofGray, { cast: true });
-  block(-17.4, -15.6, -30.12, -30, 0, 2.2, PALETTE.blue, { cast: false });   // 門
-  block(-19, -14, -30.12, -30, 2.4, 0.5, PALETTE.white, { cast: false });    // 招牌
+  block(-17.4, -15.6, -30, -29.88, SIDEWALK_H, 2.2, PALETTE.blue, { cast: false }); // 門（朝外突出牆面）
+  block(-19, -14, -30, -29.86, 2.6, 0.5, PALETTE.white, { cast: false });           // 招牌
   world.anchors.restroom = { x: -16.5, z: -28.5 };
+  // 腹地東側綠籬（與支道人行道之間）。留一個入口 z∈[-29,-27]，入口前被變電箱擋住。
+  block(-12.5, -12, -38, -29, SIDEWALK_H, 0.9, PALETTE.leaf, { collide: 'hedge' });
+  block(-12.5, -12, -27, -12.6, SIDEWALK_H, 0.9, PALETTE.leaf, { collide: 'hedge' });
 
   // ---------- 東北街區：公共建築（區公所） ----------
   const pb = { x0: 14, x1: 36, z0: -34, z1: -16 };
@@ -266,17 +277,32 @@ export function buildStreet(scene) {
   const PLAT = 0.45;
   block(20, 30, -16, -13.4, 0, PLAT, PALETTE.white);
   surface(20, 30, -16, -13.4, PLAT, 'public-platform');
-  block(22, 28, pb.z1, pb.z1 + 0.15, PLAT, 2.55, PALETTE.dark, { cast: false });   // 大門
+  block(22, 28, pb.z1, pb.z1 + 0.2, PLAT, 2.55, PALETTE.dark, { cast: false });    // 大門
   block(21, 29, pb.z1, pb.z1 + 2.5, 3.2, 0.3, PALETTE.white);                      // 門廊頂
   block(21, 21.4, -13.9, -13.5, PLAT, 2.75, PALETTE.white, { collide: 'public-column' });
   block(28.6, 29, -13.9, -13.5, PLAT, 2.75, PALETTE.white, { collide: 'public-column' });
-  block(24.4, 25.6, pb.z1 + 0.15, pb.z1 + 0.4, 4.2, 1, PALETTE.blue, { cast: false });
-  block(23, 27, -13.4, -12.9, 0, 0.3, PALETTE.curb, { collide: 'public-stairs' });  // 台階（輪椅無法通行）
-  ramp({ x0: 18.5, x1: 20, z0: -16, z1: -13.6, axis: 'x', yMin: SIDEWALK_H, yMax: PLAT }, 0xd9825b, 'ramp-steep'); // 過陡：0.30 / 1.5 = 0.2
-  ramp({ x0: 30, x1: 33.6, z0: -16, z1: -13.6, axis: 'x', yMin: PLAT, yMax: SIDEWALK_H }, 0xc9e0b4, 'ramp-accessible'); // 0.30 / 3.6 ≈ 1:12
+  block(24.4, 25.6, pb.z1, pb.z1 + 0.3, 4.2, 1, PALETTE.blue, { cast: false });
+  block(22.4, 26, -13.4, -12.9, 0, 0.3, PALETTE.curb, { collide: 'public-stairs' });  // 台階（輪椅無法通行）
+  // 前方的短坡道：坡度 0.30 / 1.4 ≈ 0.21，過陡，輪椅上不去
+  ramp({ x0: 26.4, x1: 28.4, z0: -13.4, z1: -12, axis: 'z', yMin: PLAT, yMax: SIDEWALK_H }, 0xd9825b, 'ramp-steep');
+  // 西側 L 形長坡道（無障礙）：從建築西面中間（z = -25）進入，沿西牆往南，
+  // 在西南角轉彎，再沿正面往東接到入口平台。全長約 17.6 公尺，坡度約 1:60。
+  //   第 1 段：x∈[11, 14]、z∈[-25, -16]，高度 0.15 → 0.30（沿西牆）
+  //   轉彎平台：x∈[11, 14]、z∈[-16, -13.4]，高度 0.30（平坦，寬 3 × 2.6 公尺，足夠輪椅轉向）
+  //   第 2 段：x∈[14, 20]、z∈[-16, -13.4]，高度 0.30 → 0.45（沿正面）
+  ramp({ x0: 11, x1: 14, z0: -25, z1: -16, axis: 'z', yMin: SIDEWALK_H, yMax: 0.3 }, 0xc9e0b4, 'ramp-long-1');
+  block(11, 14, -16, -13.4, -0.15, 0.45, 0xc9e0b4);
+  surface(11, 14, -16, -13.4, 0.3, 'ramp-landing');
+  ramp({ x0: 14, x1: 20, z0: -16, z1: -13.4, axis: 'x', yMin: 0.3, yMax: PLAT }, 0xc9e0b4, 'ramp-long-2');
+  // 東側無障礙坡道：0.30 / 3.6 ≈ 1:12，坡底被機車佔用
+  ramp({ x0: 30, x1: 33.6, z0: -16, z1: -13.4, axis: 'x', yMin: PLAT, yMax: SIDEWALK_H }, 0xc9e0b4, 'ramp-accessible');
+  // 坡道護欄（矮牆；也避免從側邊跨上坡道）
+  block(11, 20, -13.46, -13.36, SIDEWALK_H, 0.5, PALETTE.metal, { collide: 'ramp-rail' });   // 南側護欄（轉彎平台 + 第 2 段）
+  block(10.9, 11, -25, -13.36, SIDEWALK_H, 0.5, PALETTE.metal, { collide: 'ramp-rail' });   // 西側護欄（第 1 段 + 轉彎平台）
+  block(30, 33.6, -13.46, -13.36, SIDEWALK_H, 0.5, PALETTE.metal, { collide: 'ramp-rail' });
   // 旗桿
-  block(15.3, 15.5, -14.6, -14.4, 0, 7, PALETTE.metal, { collide: 'flagpole' });
-  block(15.5, 17, -14.6, -14.4, 5.6, 1, PALETTE.roofRed, { cast: false });
+  block(37.1, 37.3, -14.6, -14.4, 0, 7, PALETTE.metal, { collide: 'flagpole' });
+  block(35.8, 37.1, -14.6, -14.4, 5.6, 1, PALETTE.roofRed, { cast: false });
   world.anchors.slope = { x: 25, z: -14.7 };
 
   // ---------- 南側街區：騎樓商店與公寓 ----------
@@ -308,9 +334,9 @@ export function buildStreet(scene) {
     block(x0, x0 + 0.5, FRONT, FRONT + 0.5, 0, groundH, PALETTE.white, { collide: 'arcade-column' });
 
     if (u.kind === 'shop') {
-      block(x0 + 1.5, x1 - 1.5, 11.9, 12, 0.3, 2.3, PALETTE.glass, { cast: false });   // 櫥窗
-      block(x0 + 1, x1 - 1, 11.85, 12, 2.7, 0.55, u.sign, { cast: false });            // 招牌
-      block(x0 + 1.5, x0 + 2.7, 11.9, 12, 0, 2.2, PALETTE.wood, { cast: false });      // 門
+      block(x0 + 1.3, x1 - 1.5, 11.95, 12, 0.3, 2.3, PALETTE.glass, { cast: false });  // 櫥窗
+      block(x0 + 1, x1 - 1, 11.8, 12, 2.7, 0.55, u.sign, { cast: false });             // 招牌
+      block(x0 + 1.5, x0 + 2.7, 11.88, 12, 0, 2.2, PALETTE.wood, { cast: false });     // 門
     } else if (u.kind === 'apartment') {
       block((x0 + x1) / 2 - 1, (x0 + x1) / 2 + 1, 11.9, 12, 0, 2.4, PALETTE.dark, { cast: false });
     } else {
@@ -341,13 +367,14 @@ export function buildStreet(scene) {
   block(busX0 + 0.1, busX1 - 0.1, -5.65, -5.55, 1.4, 1.1, PALETTE.glass, { cast: false });
   block(busX0, busX1, -5.6, -3.2, 3.0, 0.2, PALETTE.white);
   for (const wx of [busX0 + 2, busX1 - 2]) {
-    for (const wz of [-5.7, -3.3]) block(wx - 0.5, wx + 0.5, wz - 0.1, wz + 0.1, 0, 0.9, PALETTE.dark, { cast: false });
+    block(wx - 0.5, wx + 0.5, -5.9, -5.45, 0, 0.9, PALETTE.dark, { cast: false });   // 靠人行道側輪子（外面突出車身 0.3）
+    block(wx - 0.5, wx + 0.5, -3.35, -2.9, 0, 0.9, PALETTE.dark, { cast: false });   // 另一側
   }
 
   // ---------- 街道設施 ----------
   for (const x of [-36, -11, 16, 34]) lamp(x, -6.6);
   for (const x of [-34, -2, 20]) lamp(x, 6.6);
-  for (const x of [-34, -20, 20, 36]) tree(x, -7.6);
+  for (const x of [-34, -18.2, 20, 36]) tree(x, -7.6);
   for (const x of [-30, 8]) tree(x, 7.4);
   for (const z of [-34, -20]) { lamp(-6.6, z); lamp(6.6, z); }
 
@@ -364,9 +391,9 @@ export function buildStreet(scene) {
     block(x0 - 0.08, x1 + 0.08, z0 - 0.08, z1 + 0.08, y0 + 1.62, 0.12, PALETTE.metal);
     const mx = (x0 + x1) / 2;
     const mz = (z0 + z1) / 2;
-    block(mx - 0.02, mx + 0.02, z0 - 0.02, z1 + 0.02, y0 + 0.2, 1.3, PALETTE.dark, { cast: false });   // 門縫（z 向）
-    block(x0 - 0.02, x1 + 0.02, mz - 0.02, mz + 0.02, y0 + 0.2, 1.3, PALETTE.dark, { cast: false });   // 門縫（x 向）
-    block(x0 - 0.03, x1 + 0.03, z0 - 0.03, z1 + 0.03, y0 + 0.5, 0.18, PALETTE.yellow, { cast: false }); // 警示條
+    block(mx - 0.02, mx + 0.02, z0 - 0.03, z1 + 0.03, y0 + 0.2, 1.3, PALETTE.dark, { cast: false });   // 門縫（z 向）
+    block(x0 - 0.03, x1 + 0.03, mz - 0.02, mz + 0.02, y0 + 0.2, 1.3, PALETTE.dark, { cast: false });   // 門縫（x 向）
+    block(x0 - 0.07, x1 + 0.07, z0 - 0.07, z1 + 0.07, y0 + 0.5, 0.18, PALETTE.yellow, { cast: false }); // 警示條
   }
 
   // 機車：沿 z 軸停放（rot = 0 或 π）或沿 x 軸停放（rot = ±π/2）。碰撞範圍為停放佔地。
@@ -425,7 +452,7 @@ export function buildStreet(scene) {
   function accessSign(x, z, y0 = SIDEWALK_H) {
     block(x - 0.05, x + 0.05, z - 0.05, z + 0.05, y0, 2.2, PALETTE.metal, { collide: 'access-sign' });
     block(x - 0.4, x + 0.4, z - 0.07, z + 0.07, y0 + 2.2, 0.8, PALETTE.blue, { cast: false });
-    block(x - 0.25, x + 0.25, z - 0.09, z + 0.09, y0 + 2.35, 0.5, PALETTE.white, { cast: false });
+    block(x - 0.25, x + 0.25, z - 0.12, z + 0.12, y0 + 2.35, 0.5, PALETTE.white, { cast: false });
   }
 
   // 南側騎樓人行道
@@ -445,7 +472,50 @@ export function buildStreet(scene) {
   clutter(-14.2, -12.6, -10.4, -8.8);
   motorcycle(15.0, -9.0, 0, OBST.moto[2]);
   motorcycle(15.9, -9.0, 0, OBST.moto[3]);
-  transformer(-11.8, -10, -31, -29);
+
+  // ---------- 出生區（南側人行道東端）：需要在兩條通道間切換才出得去 ----------
+  transformer(31.6, 33.4, 6.4, 8.4);   // 擋開放帶 → 走騎樓帶
+  clutter(28.4, 30, 9.4, 11.8);        // 擋騎樓帶 → 切回開放帶
+
+  // ---------- 區公所：東側無障礙坡道坡底被機車佔用（改走西側 L 形長坡道） ----------
+  [-15.5, -14.7, -13.9].forEach((z, i) => motorcycle(34.7, z, Math.PI / 2, OBST.moto[i]));
+
+  // ---------- 公廁腹地：南側缺口被機車擋住、東側入口被變電箱擋住，只剩前院通道 ----------
+  [-14.65, -13.8, -12.95].forEach((x, i) => motorcycle(x, -14, 0, OBST.moto[(i + 2) % 4]));
+  transformer(-11.7, -9.9, -29.2, -26.8);
+
+  // ---------- 公車站：東側整條人行道被堵住（雜物 + 變電箱 + 機車），改走住宅前院通道繞到西側 ----------
+  transformer(-21, -19.4, -11.9, -10.1);
+  clutter(-21, -19.4, -10.1, -8.0);
+  [-7.6, -6.8].forEach((z, i) => motorcycle(-20.2, z, Math.PI / 2, OBST.moto[(i + 1) % 4]));
+
+  // ---------- 騎樓積水區：沿著開放帶與騎樓帶的接縫擺花箱，只能從西端進入 ----------
+  function planter(x0, x1) {
+    block(x0, x1, 8.75, 9.2, SIDEWALK_H, 0.6, PALETTE.wood, { collide: 'planter' });
+    block(x0 + 0.05, x1 - 0.05, 8.8, 9.15, SIDEWALK_H + 0.6, 0.3, PALETTE.leaf, { cast: false });
+  }
+  planter(-23.4, -9.95);
+  planter(-9.45, -6.1);
+
+  // ---------- 雨天入口：騎樓下的一灘積水（互動物件） ----------
+  // 低多邊形的不規則水窪：兩層疊加，下層深、上層淺，貼在地面上方約 1~2 公分。
+  function puddle(cx, cz, y0 = SIDEWALK_H) {
+    const layers = [[1.25, 0.95, 0x3f86b8, 0.85, 0.012, 0], [0.8, 0.55, 0x8cc4e6, 0.8, 0.02, 0.15]];
+    for (const [rx, rz, color, opacity, dy, dx] of layers) {
+      const m = new THREE.Mesh(
+        new THREE.CircleGeometry(1, 7),
+        new THREE.MeshLambertMaterial({ color, transparent: true, opacity, flatShading: true }),
+      );
+      m.rotation.x = -Math.PI / 2;
+      m.rotation.z = 0.4;
+      m.scale.set(rx, rz, 1);
+      m.position.set(cx + dx, y0 + dy, cz);
+      m.receiveShadow = true;
+      world.group.add(m);
+    }
+  }
+  puddle(-18, 10.3);
+  world.anchors.rain = { x: -18, z: 10.3 };
 
   return world;
 }

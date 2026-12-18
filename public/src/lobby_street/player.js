@@ -4,11 +4,11 @@ import { MAX_GRADE, FOOTPRINT_R } from './collision.js';
 // 輪椅玩家：Low-poly 模型 + 移動。
 // 朝向 heading（弧度）：0 面向 +z（南），正值 = 左轉；前進向量 = (sin h, cos h)。
 
-const MAX_FORWARD = 4.5;   // m/s
-const MAX_BACKWARD = 1.8;
-const ACCEL = 9;
-const BRAKE = 14;          // 放開按鍵的減速
-const TURN_RATE = 2.0;     // rad/s
+const MAX_FORWARD = 2.5;   // m/s（原 4.5；放慢後地圖距離才有感覺）
+const MAX_BACKWARD = 1.0;
+const ACCEL = 5;
+const BRAKE = 8;           // 放開按鍵的減速
+const TURN_RATE = 1.9;     // rad/s
 const WHEEL_R = 0.42;
 
 export const PLAYER_RADIUS = 0.6;
@@ -56,7 +56,7 @@ function buildWheelchair() {
     const rim = new THREE.Mesh(new THREE.CylinderGeometry(WHEEL_R * 0.72, WHEEL_R * 0.72, 0.09, 10), mats.rim);
     rim.rotation.z = Math.PI / 2;
     // 輪輻標記，讓旋轉看得出來
-    const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.1, WHEEL_R * 1.6, 0.05), mats.frame);
+    const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.13, WHEEL_R * 1.6, 0.05), mats.frame);
     wheel.add(tire, rim, spoke);
     g.add(wheel);
     wheels.push(wheel);
@@ -89,6 +89,7 @@ export class Player {
   constructor(collision) {
     this.collision = collision;
     this.position = new THREE.Vector3(0, 0, 0);
+    this.radius = PLAYER_RADIUS; // 供 Collision 的動態角色使用
     this.heading = 0;
     this.speed = 0; // 沿朝向的速度（可為負）
     this.stuck = false; // 這一幀是否被擋住
@@ -181,14 +182,14 @@ export class Player {
     const p = this.position.clone();
     p.x += dx;
     p.z += dz;
-    const hit = this.collision.resolve(p, PLAYER_RADIUS);
+    const hit = this.collision.resolve(p, PLAYER_RADIUS, this);
     const gy = this.collision.groundHeight(p.x, p.z);
     const dist = Math.hypot(p.x - this.position.x, p.z - this.position.z);
     const dh = gy - this.groundY;
     const foot = this.collision.footprintDh(p.x, p.z);
     // 中心點移動的坡度，或接地範圍的高差，任一超標就擋住。
     // 若目前已處於超標狀態（例如剛還原位置），允許往不更糟的方向移動。
-    const centerBad = dist > 1e-5 && Math.abs(dh) > 0.004 && Math.abs(dh) / dist > MAX_GRADE;
+    const centerBad = this.collision.stepBlocked(dh, dist);
     const footBad = foot > 0.004 && foot / FOOTPRINT_R > MAX_GRADE && foot > this.footDh + 1e-4;
     if (centerBad || footBad) {
       return { ok: false, reason: Math.max(Math.abs(dh), foot) > 0.06 ? 'step' : 'steep' };
