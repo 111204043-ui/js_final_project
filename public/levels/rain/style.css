@@ -21,11 +21,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Noto Sans
 .endbtns .cta{border:1.5px solid #c9543f}
 
 /* 開發用參數 */
-.dev{margin-top:16px;background:var(--fill);border:2px solid var(--line);border-radius:14px;padding:12px 16px}
-.dev summary{font-weight:700;cursor:pointer}
-#params{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px;margin:12px 0}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:2px 8px;align-items:center;margin-bottom:6px}
 .row label{font-size:14px}.row output{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;color:var(--mute)}
 .row input{grid-column:1/-1;width:100%;accent-color:var(--line);height:22px}
-@media(max-width:720px){#params{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.card{width:88%}}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.card{width:88%}}
 .bar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:12px}

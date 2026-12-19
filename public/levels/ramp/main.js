@@ -348,14 +348,6 @@ $('again').onclick = resetToReady;
 $('exit').onclick = () => LevelBridge.finish('ramp', ending);
 $('giveup').onclick = () => LevelBridge.finish('ramp', 'giveup');
 
-// ===== 8. 參數面板（開發用）=====
-const box = $('params');
-box.innerHTML = Object.keys(LABELS).map(k => { const [name, min, max, step] = LABELS[k];
-  return `<div class="row"><label for="p-${k}">${name}</label><output id="o-${k}"></output><input type="range" id="p-${k}" min="${min}" max="${max}" step="${step}"></div>`; }).join('');
-function syncParams(){ for (const k in LABELS){ $('p-'+k).value = CONFIG[k]; $('o-'+k).textContent = CONFIG[k]; } }
-box.addEventListener('input', e => { const k = e.target.id.slice(2); CONFIG[k] = parseFloat(e.target.value); $('o-'+k).textContent = CONFIG[k]; });
-$('reset').onclick = () => { Object.assign(CONFIG, DEFAULTS); syncParams(); };
-syncParams();
 
 // ===== 9. 音效：全部用 Web Audio 即時合成，不用載入音檔 =====
 // 滾動聲＝白噪音經過濾波器，音量跟著速度；撞擊＝低頻衰減；摩擦＝鋸齒波
