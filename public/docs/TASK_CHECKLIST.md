@@ -57,10 +57,10 @@
 
 ### **F. 關卡入口**
 
-* [x] Slope 入口。  
-* [x] Rain 入口。  
-* [x] Restroom 入口。  
-* [x] Bus 入口。  
+* [x] ramp 入口。  
+* [x] rain 入口。  
+* [x] toilet 入口。  
+* [x] bus 入口。  
 * [x] 靠近提示。  
 * [x] E 鍵互動。  
 * [x] 入口 ID 正確。
@@ -79,9 +79,9 @@
 
 ### **H. 四個測試關卡**
 
-* [x] /levels/slope/。  
+* [x] /levels/ramp/。  
 * [x] /levels/rain/。  
-* [x] /levels/restroom/。  
+* [x] /levels/toilet/。  
 * [x] /levels/bus/。  
 * [x] 四個 p5.js 畫布。  
 * [x] 四個返回按鈕。  
@@ -125,7 +125,7 @@
 
 ### **A. 整合準備**
 
-* 建立 dev/level-integration。  
+* 建立 demo。  
 * 檢查 Phase 1。  
 * 收集四個正式關卡。  
 * 檢查正式關卡資源。  
@@ -134,9 +134,9 @@
 
 ### **B. 正式關卡接入**
 
-* Slope。  
+* ramp。  
 * Rain。  
-* Restroom。  
+* toilet。  
 * Bus。
 
 ### **C. 整合測試**

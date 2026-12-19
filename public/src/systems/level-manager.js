@@ -6,9 +6,9 @@ import { LevelBridge } from '../../shared/level-bridge.js';
 
 // 關卡 ID 固定，不得修改。anchor 對應 scene.js 的 world.anchors。
 export const LEVELS = [
-  { id: 'slope', name: '斜坡挑戰', color: 0xe0873a, anchor: 'slope' },
+  { id: 'ramp', name: '斜坡挑戰', color: 0xe0873a, anchor: 'ramp' },
   { id: 'rain', name: '雨天挑戰', color: 0x3f9ad6, anchor: 'rain', markerH: 1.7 }, // 騎樓天花板只有 3.4 公尺
-  { id: 'restroom', name: '無障礙廁所', color: 0x9b6fd6, anchor: 'restroom' },
+  { id: 'toilet', name: '無障礙廁所', color: 0x9b6fd6, anchor: 'toilet' },
   { id: 'bus', name: '公車搭乘', color: 0xe0c13a, anchor: 'busStop' },
 ];
 

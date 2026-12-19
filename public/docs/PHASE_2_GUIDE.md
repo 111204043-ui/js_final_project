@@ -4,7 +4,7 @@
 
 Branch：
 
-dev/level-integration
+demo
 
 將其他開發者完成的四個正式 p5.js 關卡接入 Lobby Street。
 
@@ -36,7 +36,7 @@ dev/level-integration
 開始前確認：
 
 1. Phase 1 已完成。  
-2. dev/level-integration 已建立。  
+2. demo 已建立。  
 3. 四個正式關卡檔案已取得。  
 4. 四個關卡 ID 正確。  
 5. 關卡可以使用獨立網址。  
@@ -51,16 +51,16 @@ dev/level-integration
 
 | ID | 網址 |
 | ----- | ----- |
-| slope | /levels/slope/ |
+| ramp | /levels/ramp/ |
 | rain | /levels/rain/ |
-| restroom | /levels/restroom/ |
+| toilet | /levels/toilet/ |
 | bus | /levels/bus/ |
 
 不得任意修改網址或 ID。
 
 ## **5\. 正式關卡整合順序**
 
-### **Step 1：整合 Slope**
+### **Step 1：整合 ramp**
 
 * 替換測試畫面。  
 * 保留關卡網址。  
@@ -68,15 +68,15 @@ dev/level-integration
 * 確認返回功能。  
 * 測試玩家位置恢復。
 
-### **Step 2：整合 Rain**
+### **Step 2：整合 rain**
 
 使用相同流程。
 
-### **Step 3：整合 Restroom**
+### **Step 3：整合 toilet**
 
 使用相同流程。
 
-### **Step 4：整合 Bus**
+### **Step 4：整合 bus**
 
 使用相同流程。
 
@@ -124,10 +124,10 @@ dev/level-integration
 
 ## **8\. 完整測試**
 
-* Slope 正常進入及返回。  
-* Rain 正常進入及返回。  
-* Restroom 正常進入及返回。  
-* Bus 正常進入及返回。  
+* ramp 正常進入及返回。  
+* rain 正常進入及返回。  
+* toilet 正常進入及返回。  
+* bus 正常進入及返回。  
 * 四個關卡可重複進入。  
 * 不同關卡可連續進入。  
 * 玩家位置正確。  

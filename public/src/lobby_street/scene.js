@@ -258,12 +258,12 @@ export function buildStreet(scene) {
     void i;
   });
 
-  // 公廁（restroom 入口用）
-  block(-20, -13, -38, -30, 0, 3.4, PALETTE.wall[4], { collide: 'restroom-building' });
+  // 公廁（toilet 入口用）
+  block(-20, -13, -38, -30, 0, 3.4, PALETTE.wall[4], { collide: 'toilet-building' });
   block(-20.2, -12.8, -38.2, -29.8, 3.4, 0.4, PALETTE.roofGray, { cast: true });
   block(-17.4, -15.6, -30, -29.88, SIDEWALK_H, 2.2, PALETTE.blue, { cast: false }); // 門（朝外突出牆面）
   block(-19, -14, -30, -29.86, 2.6, 0.5, PALETTE.white, { cast: false });           // 招牌
-  world.anchors.restroom = { x: -16.5, z: -28.5 };
+  world.anchors.toilet = { x: -16.5, z: -28.5 };
   // 腹地東側綠籬（與支道人行道之間）。留一個入口 z∈[-29,-27]，入口前被變電箱擋住。
   block(-12.5, -12, -38, -29, SIDEWALK_H, 0.9, PALETTE.leaf, { collide: 'hedge' });
   block(-12.5, -12, -27, -12.6, SIDEWALK_H, 0.9, PALETTE.leaf, { collide: 'hedge' });
@@ -303,7 +303,7 @@ export function buildStreet(scene) {
   // 旗桿
   block(37.1, 37.3, -14.6, -14.4, 0, 7, PALETTE.metal, { collide: 'flagpole' });
   block(35.8, 37.1, -14.6, -14.4, 5.6, 1, PALETTE.roofRed, { cast: false });
-  world.anchors.slope = { x: 25, z: -14.7 };
+  world.anchors.ramp = { x: 25, z: -14.7 };
 
   // ---------- 南側街區：騎樓商店與公寓 ----------
   // 每個單位：地面層縮在 z ∈ [12, 26]，上層向前挑出到 z = 8.6，形成騎樓（z ∈ [8.6, 12]）。

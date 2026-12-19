@@ -2,7 +2,7 @@
 // 介面規格：docs/LEVEL_INTEGRATION_API.md
 // 路徑皆由本檔 import.meta.url 推算，因此部署在子路徑也能運作。
 
-const LEVEL_IDS = Object.freeze(['slope', 'rain', 'restroom', 'bus']);
+const LEVEL_IDS = Object.freeze(['ramp', 'rain', 'toilet', 'bus']);
 const RESULTS = Object.freeze(['completed', 'returned', 'failed']);
 
 const KEY = Object.freeze({

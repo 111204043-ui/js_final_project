@@ -52,9 +52,9 @@
 
 **四個關卡網址：**
 
-* **/levels/slope/**  
+* **/levels/ramp/**  
 * **/levels/rain/**  
-* **/levels/restroom/**  
+* **/levels/toilet/**  
 * **/levels/bus/**
 
 **所有關卡共用：**
@@ -67,9 +67,9 @@
 
 | ID | 名稱 | 類型 |
 | ----- | ----- | ----- |
-| **slope** | **斜坡挑戰** | **2D 小遊戲** |
+| **ramp** | **斜坡挑戰** | **2D 小遊戲** |
 | **rain** | **雨天挑戰** | **2D 小遊戲** |
-| **restroom** | **無障礙廁所** | **2D 情境劇情** |
+| **toilet** | **無障礙廁所** | **2D 情境劇情** |
 | **bus** | **公車搭乘** | **2D 情境劇情** |
 
 **ID 為固定識別碼，不得隨意修改。**
@@ -139,7 +139,7 @@
 
 **Phase 1： howard/lobby_street**
 
-**Phase 2： dev/level-integration**
+**Phase 2： demo**
 
 **兩階段分開開發。**
 
