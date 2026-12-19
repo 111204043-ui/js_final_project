@@ -516,14 +516,6 @@ $('again').onclick = resetToReady;
 // 玩完回主場景，把結局（home 到家／soaked 到家但發冷／fall 翻車／sick 濕透感冒）帶回去
 $('exit').onclick = () => LevelBridge.finish('rain', ending);
 
-// ===== 10. 參數面板（開發用）=====
-const box = $('params');
-box.innerHTML = Object.keys(LABELS).map(k => { const [name, min, max, step] = LABELS[k];
-  return `<div class="row"><label for="p-${k}">${name}</label><output id="o-${k}"></output><input type="range" id="p-${k}" min="${min}" max="${max}" step="${step}"></div>`; }).join('');
-function syncParams(){ for (const k in LABELS){ $('p-'+k).value = CONFIG[k]; $('o-'+k).textContent = CONFIG[k]; } }
-box.addEventListener('input', e => { const k = e.target.id.slice(2); CONFIG[k] = parseFloat(e.target.value); $('o-'+k).textContent = CONFIG[k]; });
-$('reset').onclick = () => { Object.assign(CONFIG, DEFAULTS); syncParams(); };
-syncParams();
 
 // ===== 11. 音效：全部用 Web Audio 即時合成，不用載入音檔 =====
 // 雨聲＝白噪音經過濾波器；水聲＝雜訊＋往下掃的濾波（嘩）＋幾顆短音（水珠）；雷＝低頻雜訊
