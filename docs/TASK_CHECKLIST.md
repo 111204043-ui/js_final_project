@@ -125,31 +125,31 @@
 
 ### **A. 整合準備**
 
-* 建立 demo。  
-* 檢查 Phase 1。  
-* 收集四個正式關卡。  
-* 檢查正式關卡資源。  
-* 檢查 LevelBridge 相容性。  
-* 檢查 HTML、CSS、JavaScript 路徑。
+* [x] 建立 demo。  
+* [x] 檢查 Phase 1。  
+* [x] 收集四個正式關卡。  
+* [x] 檢查正式關卡資源。  
+* [x] 檢查 LevelBridge 相容性。  
+* [x] 檢查 HTML、CSS、JavaScript 路徑。
 
 ### **B. 正式關卡接入**
 
-* ramp。  
-* Rain。  
-* toilet。  
-* Bus。
+* [x] ramp。  
+* [x] Rain。  
+* [x] toilet。  
+* [x] Bus。
 
 ### **C. 整合測試**
 
-* 正式關卡可獨立開啟。  
-* 正式關卡可正常返回。  
-* 玩家位置正常保存。  
-* 攝影機正常保存。  
-* 關卡結果正常傳遞。  
-* 完成狀態正常記錄。  
-* 關卡素材正常載入。  
-* 不會破壞其他關卡。  
-* 不會破壞主場景。
+* [x] 正式關卡可獨立開啟。  
+* [x] 正式關卡可正常返回。  
+* [x] 玩家位置正常保存。  
+* [x] 攝影機正常保存。  
+* [x] 關卡結果正常傳遞。  
+* [x] 完成狀態正常記錄。  
+* [x] 關卡素材正常載入。  
+* [x] 不會破壞其他關卡。  
+* [x] 不會破壞主場景。
 
 ### **Phase 2 完成**
 
@@ -177,6 +177,7 @@
 | 2026-12-18 | 斜坡邊緣 2.5 公分的小落差會擋住輪椅（機器人從坡道側面斜切進入時卡住） | 新增 3 公分的小落差容許值（STEP_TOLERANCE），路緣 15 公分與過陡坡道仍會擋 | 已解決 |
 | 2026-12-18 | index.html 使用絕對路徑（/src、/stylesheets），放在子路徑下會載入失敗 | 改為相對路徑；用掛在 /lobby/ 的獨立伺服器完整驗證（四個關卡進出、還原、重新開始） | 已解決 |
 | 2026-12-18 | 新增開始頁面與「重新開始」按鈕；區公所西側長坡道改為 L 形（西牆中間進入 → 轉彎平台 → 沿正面到平台，全長約 17.6 公尺） | 開始頁面以 sessionStorage 旗標控制，顯示時遊戲暫停；重新開始呼叫 LevelBridge.reset() 清除快照與紀錄後重新載入；轉彎平台 3 × 2.6 公尺，用機器人沿路徑實測可通過（31 到 35 秒、0 次被撞） | 已解決 |
+| 2026-12-19 | 正式關卡 ramp/rain/toilet 以傳統 <script> 載入 level-bridge.js，但它是 ES Module，LevelBridge 為 undefined；各關回報的結局（top/home/complete…）不在 API 的三種結果內 | level-bridge.js 改為傳統腳本（window.LevelBridge）；新增 level-bridge-module.js 供主場景與 bus 以 import 使用；finish() 內對應結局：top/weary/home/soaked/complete→completed、edge/fall/sick→failed、giveup→returned；各關玩法未動，bus 僅改 import 路徑 | 已解決（瀏覽器四關進入、返回、還原皆測試通過） |
 
 ## **備註**
 
