@@ -1,6 +1,13 @@
 // LevelBridge — 主場景與四個關卡之間唯一的溝通介面。
 // 介面規格：docs/LEVEL_INTEGRATION_API.md
-// 路徑皆由本檔 import.meta.url 推算，因此部署在子路徑也能運作。
+// 本檔是「傳統 <script>」格式（無 export），載入後提供 window.LevelBridge：
+//   關卡頁：<script src="../../shared/level-bridge.js"></script>
+//   主場景（ES Module）：import { LevelBridge } from '../../shared/level-bridge-module.js'
+// 路徑由 document.currentScript 推算（模組外殼會再以 setRoot 指定），部署在子路徑也能運作。
+// 基礎行為沿用 level-bridge-og.js：goto → /levels/<id>/；finish → /?from=<id>&result=<result>。
+(function () {
+'use strict';
+if (window.LevelBridge) return; // 避免重複載入
 
 const LEVEL_IDS = Object.freeze(['ramp', 'rain', 'toilet', 'bus']);
 const RESULTS = Object.freeze(['completed', 'returned', 'failed']);
@@ -11,7 +18,27 @@ const KEY = Object.freeze({
   records: 'lobbystreet.records',
 });
 
-const ROOT_URL = new URL('../', import.meta.url); // 網站根目錄（含結尾 /）
+// 正式關卡實際回報的結局 → API 規定的三種結果。
+// ramp: top/weary/edge/giveup；rain: home/soaked/fall/sick；toilet: complete。
+const RESULT_ALIASES = Object.freeze({
+  top: 'completed', weary: 'completed', home: 'completed', soaked: 'completed', complete: 'completed',
+  edge: 'failed', fall: 'failed', sick: 'failed',
+  giveup: 'returned',
+});
+function normalizeResult(r) {
+  if (typeof r !== 'string') return null;
+  if (RESULTS.includes(r)) return r;
+  return Object.prototype.hasOwnProperty.call(RESULT_ALIASES, r) ? RESULT_ALIASES[r] : null;
+}
+
+// 網站根目錄（含結尾 /）。classic 載入時由 currentScript 推算：.../shared/level-bridge.js → .../
+let ROOT_URL = (() => {
+  try {
+    const src = document.currentScript && document.currentScript.src;
+    if (src) return new URL('../', src);
+  } catch (_) { /* ignore */ }
+  return new URL('../', document.baseURI);
+})();
 
 // ---------- sessionStorage 安全存取 ----------
 function readJSON(key, fallback = null) {
@@ -70,8 +97,11 @@ function navigate(url) {
 }
 
 // ---------- 公開 API ----------
-export const LevelBridge = {
+const LevelBridge = {
   LEVEL_IDS,
+
+  /** 模組外殼用：指定網站根目錄。 */
+  setRoot(url) { ROOT_URL = new URL(url); },
 
   isValidLevel: isLevelId,
 
@@ -98,10 +128,12 @@ export const LevelBridge = {
       console.error(`[LevelBridge] 無效的關卡 ID：${levelId}`);
       return false;
     }
-    if (typeof result !== 'string' || !RESULTS.includes(result)) {
+    const normalized = normalizeResult(result);
+    if (!normalized) {
       console.error(`[LevelBridge] 無效的結果：${result}`);
       return false;
     }
+    result = normalized;
 
     const current = readJSON(KEY.current);
     const backUrl = new URL(ROOT_URL.href);
@@ -171,4 +203,5 @@ export const LevelBridge = {
   },
 };
 
-export default LevelBridge;
+window.LevelBridge = LevelBridge;
+})();

@@ -1,6 +1,6 @@
 // Phase 1 測試關卡共用骨架：p5.js 畫布 + 關卡名稱 + 返回按鈕。
 // Phase 2 以正式關卡的 level.js 取代各關卡的呼叫即可，主場景不受影響。
-import { LevelBridge } from './level-bridge.js';
+import { LevelBridge } from './level-bridge-module.js';
 
 export function startTestLevel({ id, name, bg, note }) {
   document.title = `${name} — Lobby Street`;

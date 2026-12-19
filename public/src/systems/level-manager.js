@@ -1,5 +1,5 @@
 import { Entrance } from '../lobby_street/interaction.js';
-import { LevelBridge } from '../../shared/level-bridge.js';
+import { LevelBridge } from '../../shared/level-bridge-module.js';
 
 // 四個關卡入口的管理：建立標示、偵測靠近、按 E 進入關卡。
 // 進入關卡一律經由 LevelBridge.goto(levelId, snapshot)，這裡不直接改網址。

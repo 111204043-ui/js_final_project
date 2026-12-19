@@ -2,7 +2,7 @@
 // 關卡「完成」紀錄以 LevelBridge.getCompletedLevels() 為準，這裡不重複保存，
 // 只保存主場景自己需要的進度：進入各關卡的次數與遊玩時間。
 
-import { LevelBridge } from '../../shared/level-bridge.js';
+import { LevelBridge } from '../../shared/level-bridge-module.js';
 
 export class GameState {
   constructor() {

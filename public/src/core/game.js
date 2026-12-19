@@ -9,7 +9,7 @@ import { Input } from './input.js';
 import { GameState } from './game-state.js';
 import { LevelManager } from '../systems/level-manager.js';
 import { createSnapshot, restoreSnapshot } from '../systems/state-manager.js';
-import { LevelBridge } from '../../shared/level-bridge.js';
+import { LevelBridge } from '../../shared/level-bridge-module.js';
 
 // 主場景入口。每次載入（含從關卡返回）都會完整重新初始化 Three.js，
 // 再從 LevelBridge 讀取快照與關卡結果，不依賴任何跳轉前的 JavaScript 物件。
