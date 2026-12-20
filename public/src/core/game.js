@@ -10,6 +10,7 @@ import { GameState } from './game-state.js';
 import { LevelManager } from '../systems/level-manager.js';
 import { createSnapshot, restoreSnapshot } from '../systems/state-manager.js';
 import { LevelBridge } from '../../shared/level-bridge-module.js';
+import { applyLook } from './look.js'; // 畫面風格層（雨停的傍晚＋去塑膠感），刪掉這行和下面 applyLook 那行就回到原本畫面
 
 // 主場景入口。每次載入（含從關卡返回）都會完整重新初始化 Three.js，
 // 再從 LevelBridge 讀取快照與關卡結果，不依賴任何跳轉前的 JavaScript 物件。
@@ -47,6 +48,7 @@ const npcs = new NpcSystem(scene, collision);
 const followCam = new FollowCamera(camera, collision);
 const gameState = new GameState();
 const levels = new LevelManager({ scene, world, collision });
+applyLook({ scene, renderer, camera, sun, followCam });
 
 // 被車撞到：回到最近一次站在人行道上的位置
 const lastSafe = { x: 0, y: 0, z: 0, heading: 0 };
